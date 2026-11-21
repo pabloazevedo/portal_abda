@@ -51,14 +51,35 @@
 **Critério de pronto:** músico de teste abre PDF no emulador Ubuntu.
 
 ### Fase 3 — Endurecimento e Play Store (semana 3–4)
-- [ ] `network_security_config.xml`: cleartext só em `dev`
-- [ ] ProGuard/R8 sem vazar strings de token
-- [ ] Data safety form (conta, sem ads)
-- [ ] Ícones adaptive, edge-to-edge, tablets
-- [ ] Internal testing track → produção
-- [ ] (v1.1) Certificate pinning (OkHttp `CertificatePinner`); biometria
+- [x] `network_security_config.xml`: cleartext só em `dev` (hosts LAN); staging/prod HTTPS only
+- [x] ProGuard/R8 sem vazar strings de token (`minifyEnabled` + `proguard-rules.pro`)
+- [x] Data safety form documentado (`PLAY_DATA_SAFETY.md` — conta, sem ads/tracking)
+- [x] Ícones adaptive, edge-to-edge, tablets (`sw600dp` / `supports-screens`)
+- [x] Script AAB internal testing (`scripts/android/bundle-internal.sh`) — upload Play Console pela orquestra
+- [ ] (v1.1) Certificate pinning (OkHttp `CertificatePinner`); biometria — ver checklist abaixo
 
-**Critério de pronto:** AAB na faixa interna instalável pela equipe.
+**Critério de pronto (Fase 3 MVP):** AAB gerável localmente; instalação na faixa interna depende da conta Play da orquestra.
+
+#### Pendências para fechar v1.1 (Android)
+
+**Certificate pinning (`CertificatePinner`)**
+- [ ] Domínio HTTPS real de staging/prod (não `10.0.2.2` / HTTP do flavor `dev`)
+- [ ] Pins SPKI (`sha256/…`) do certificado atual + pin de backup para rotação
+- [ ] `OkHttpClient` com `CertificatePinner` só em flavors `staging`/`prod`
+- [ ] Teste: build staging/prod aponta ao host; falha esperada se o cert mudar sem atualizar o pin
+- [ ] Procedimento documentado de rotação quando renovar o TLS
+
+**Biometria (reabrir sessão)**
+- [ ] Dependência `androidx.biometric` + `BiometricPrompt`
+- [ ] Fluxo: refresh no EncryptedSharedPreferences/Keystore; access token só após biometria
+- [ ] Política de falhas (N tentativas → tela de login)
+- [ ] Emulador com fingerprint enroll (`adb`) ou device com sensor
+- [ ] Decisão de produto: biometria opcional vs. obrigatória na v1.1
+
+**Comum**
+- [ ] Build `staging`/`prodRelease` (não só `devDebug`)
+- [ ] Conta Play / keystore de upload (`PORTAL_UPLOAD_STORE_*`) para instalar AAB de teste
+- [ ] Conta de músico de teste com vínculo e partituras
 
 ---
 

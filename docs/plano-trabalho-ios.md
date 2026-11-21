@@ -56,9 +56,29 @@
 - [x] Privacy Nutrition Labels (`PrivacyInfo.xcprivacy` — conta, sem tracking)
 - [x] Ícones (AppIcon 1024), splash/AccentColor, suporte iPhone + iPad (`TARGETED_DEVICE_FAMILY=1,2`)
 - [x] Script TestFlight (`scripts/ios/archive-testflight.sh` + `ExportOptions-TestFlight.plist`) — upload requer `DEVELOPMENT_TEAM` da orquestra
-- [ ] (v1.1) Certificate pinning; Face ID para reabrir a sessão
+- [ ] (v1.1) Certificate pinning; Face ID para reabrir a sessão — ver checklist abaixo
 
-**Critério de pronto:** build TestFlight instalável pela equipe da orquestra (archive local pronto; envio depende da conta Apple).
+**Critério de pronto (Fase 3 MVP):** build TestFlight instalável pela equipe da orquestra (archive local pronto; envio depende da conta Apple).
+
+#### Pendências para fechar v1.1 (iOS)
+
+**Certificate pinning**
+- [ ] Domínio HTTPS estável de staging/prod (não localhost)
+- [ ] Pins SPKI (`sha256/…`) do certificado atual + pin de backup para rotação
+- [ ] Implementação no cliente (`URLSession` delegate / TrustKit) só em Release/staging
+- [ ] Teste: app conecta com pin certo; falha controlada se o cert mudar sem atualizar o pin
+- [ ] Procedimento documentado de rotação quando renovar o TLS
+
+**Face ID (reabrir sessão)**
+- [ ] Capability Face ID + `NSFaceIDUsageDescription` no Info.plist
+- [ ] Fluxo: refresh no Keychain; access token só em memória após `LocalAuthentication`
+- [ ] Política de falhas (N tentativas → login completo de novo)
+- [ ] Teste em device com Face ID/Touch ID (ou simulador com biometria enroll)
+- [ ] Decisão de produto: biometria opcional vs. obrigatória na v1.1
+
+**Comum**
+- [ ] Apple Developer Team / `DEVELOPMENT_TEAM` para assinar e testar em device
+- [ ] Conta de revisão/demo com partituras
 
 ---
 
