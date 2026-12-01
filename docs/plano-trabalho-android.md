@@ -88,7 +88,7 @@
 ```
 mobile/android/
 ├── settings.gradle.kts
-├── app/                          # Compose (Login stub Fase 0)
+├── app/                          # Compose: login, partituras, PDF; flavors
 ├── portal-api/                   # OkHttp + serialization + sessão
 │   └── src/main/java/org/orchestra/portal/
 │       ├── api/PortalApiClient.kt
@@ -98,12 +98,12 @@ mobile/android/
 └── README.md
 ```
 
-Build/emulador: Ubuntu `192.168.50.32` (`scripts/android/setup-ubuntu.sh`).
+Build/emulador: Ubuntu `192.168.50.32` (`scripts/android/`, `scripts/ci/remote-verify.sh`).
 
 ```
-LoginScreen → SessionRepository          # Fase 1
-PartiturasScreen → PortalApiClient…      # Fase 2
-PdfScreen → PdfRenderer / Custom Tabs    # Fase 2
+LoginScreen → SessionViewModel / SessionRepository
+PartiturasScreen → PortalApiClient.listPartituras()
+PdfScreen → PdfRenderer (cache privado)
 ```
 
 ---

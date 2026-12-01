@@ -27,7 +27,7 @@
 - [x] Projeto Xcode (App + Unit Tests) em `mobile/ios/App/` apontando para o pacote `PortalMobile` (`../Sources`)
 - [x] Configuração de ambientes: `Debug` → `http://127.0.0.1:8000` (env `PORTAL_API_BASE_URL`); `Release` → HTTPS
 
-**Critério de pronto:** build no simulador abre tela de login (mesmo que ainda stub de UI). ✅ `xcodebuild` build + test OK.
+**Critério de pronto:** build no simulador abre tela de login. ✅ `xcodebuild` build + test OK.
 
 ### Fase 1 — Autenticação (semana 1–2)
 - [x] `POST /api/v1/auth/login` com `client: "ios"` (`LoginView` + `AppSession`)
@@ -82,7 +82,7 @@
 
 ---
 
-## Arquitetura sugerida
+## Arquitetura
 
 ```
 mobile/ios/
@@ -92,15 +92,17 @@ mobile/ios/
 │   ├── API/Models.swift
 │   ├── Auth/KeychainStore.swift
 │   └── Auth/SessionStore.swift
+├── App/                          # XcodeGen → PortalMembro.xcodeproj
+│   ├── PortalMembro/             # SwiftUI, PDFKit, PrivacyInfo, AppIcon
+│   ├── PortalMembroTests/
+│   └── project.yml
 └── README.md
 ```
 
-App Xcode (criar na Fase 0): target `PortalMembro` importa `PortalMobile`.
-
 ```
-LoginView → SessionStore
+LoginView → AppSession / SessionStore
 PartiturasListView → PortalAPIClient.listPartituras()
-PDFViewer → PDFKit / ticket URL
+PDFViewer → PDFKit (bytes em memória)
 ```
 
 ---

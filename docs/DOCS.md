@@ -1,11 +1,9 @@
 # Orchestra Portal — Documentação do Projeto
 
 Documento vivo de status, backlog e notas operacionais.  
-Para setup local e visão geral do produto, use o [README.md](../README.md).  
-Para primeiros deploys (Docker Compose / VPS), use o [DEPLOY.md](DEPLOY.md).  
-Gaps e oportunidades: [gaps-e-oportunidades.md](gaps-e-oportunidades.md).
+Setup: [../README.md](../README.md) · Deploy: [DEPLOY.md](DEPLOY.md) · Gaps: [gaps-e-oportunidades.md](gaps-e-oportunidades.md).
 
-**Atualizado:** 2026-11-03
+**Atualizado:** 2026-11-26 · Branch: `portal_modulos` · Versão app: ver `VERSION` (1.3.1)
 
 ---
 
@@ -14,16 +12,21 @@ Gaps e oportunidades: [gaps-e-oportunidades.md](gaps-e-oportunidades.md).
 | Área | Situação |
 |---|---|
 | Pessoas (multi-papéis, instrumentos, organograma) | Maduro |
-| Patrimônio + QR / etiquetas + empréstimo | Maduro |
+| Patrimônio + QR / barcode + empréstimo | Maduro |
 | Auth, RBAC, reset de senha, i18n PT/EN/ES | Maduro |
 | Acervo: Obra + Arranjo + grade + partes | Implementado |
 | Programação: eventos, programa, iCal | Implementado |
-| Distribuição de partituras por link (dia do evento) | Implementado |
+| Distribuição de partituras + API mobile `/api/v1` | Implementado |
+| PWA `/m/` | Implementado |
+| SPA React (módulos selecionáveis) | Implementado (build no Docker) |
+| App iOS PortalMembro (Fases 0–3) | MVP pronto; v1.1 pinning/Face ID pendente |
+| App Android PortalMembro (Fases 0–3) | MVP pronto; v1.1 pinning/biometria pendente |
+| Esteira de segurança (containers + Ubuntu CI) | Implementada (`fast` no commit, `full` no push) |
 | Ensaios / presença / afastamentos | Pendente |
 | Manutenção de instrumentos (OS) | Pendente |
 | Reserva de salas | Pendente |
-| S3 obrigatório em produção (uploads ainda locais) | Parcial |
-| Validação avançada de partitura (OCR/fuzzy) | Não entregue (código stub) |
+| S3 obrigatório em produção | Parcial (volume Docker no MVP) |
+| Validação avançada de partitura (OCR/fuzzy) | Stub |
 
 ---
 
@@ -31,28 +34,31 @@ Gaps e oportunidades: [gaps-e-oportunidades.md](gaps-e-oportunidades.md).
 
 ### Alta prioridade
 
-1. **Ensaio + Presença (`Attendance`)** — métrica operacional nº 1 da regência.
+1. **Ensaio + Presença (`Attendance`)** — métrica operacional da regência.
 2. **Licenças / afastamentos** — quórum e convocação.
-3. **Ordens de manutenção** — status `Manutencao` existe, sem workflow.
-4. **Storage de arquivos em produção** — volume Docker para MVP; S3 quando escalar.
-5. **Pipeline de migrations** — hoje: SQL manual + `create_all()`; formalizar (Alembic ou runner).
+3. **Ordens de manutenção** — status `Manutencao` sem workflow.
+4. **Storage S3 em produção** — sair do volume do container quando escalar.
+5. **Migrations formais** — hoje SQL manual + `create_all()`; Alembic ou runner.
 
 ### Média prioridade
 
-- Posição de naipe / estante (spalla vs tutti) com histórico.
-- Convocação por evento (e-mail) além da distribuição de partituras.
-- Página self-service do músico (ensaios, partituras, empréstimos).
-- Consolidar matching instrumento (`instrumentos_base` vs nomes das partes).
+- Self-service do músico no web (além dos apps nativos).
+- Convocação por e-mail no evento.
+- Ampliar testes da API mobile e DAST autenticado.
+- Harden de cabeçalhos (CSP, CSRF nos forms, `nosniff`).
+- Mobile-first nos formulários admin Jinja/SPA.
 
-### Ideias (baixo / futuro)
+### Baixa / v1.1 mobile
 
-- OCR/tags no acervo, dashboard do maestro, RFID no patrimônio, OneDrive/Graph.
+- iOS: certificate pinning + Face ID ([plano iOS](plano-trabalho-ios.md)).
+- Android: `CertificatePinner` + biometria ([plano Android](plano-trabalho-android.md)).
+- OCR/tags, RFID, OneDrive/Graph, dashboard do maestro.
 
 ---
 
 ## 3. Segurança (checklist operacional)
 
-Controles já presentes: bcrypt, sessões assinadas, rate limit no login, tokens de reset one-time, validação básica de upload, RBAC por rota, `HTTPS_ONLY`.
+Já presente: bcrypt, sessões assinadas, rate limit no login, reset one-time, validação de upload, RBAC, `HTTPS_ONLY`, pipeline containerizada (Gitleaks, Bandit, Semgrep, SCA, Trivy, ZAP).
 
 Antes de produção:
 
@@ -60,37 +66,52 @@ Antes de produção:
 - [ ] `ADMIN_PASSWORD` definido; trocar senha do admin no 1º login
 - [ ] Credenciais DB/Redis só via secrets / `.env` (não commitadas)
 - [ ] Cookies `HTTPS_ONLY=1` atrás de TLS
-- [ ] Bucket S3 privado; sem ACL pública
-- [ ] Backup RDS habilitado
+- [ ] Bucket S3 privado quando ativado
+- [ ] Backup do Postgres habilitado
 
-Reportar vulnerabilidades por canal privado (não abrir issue pública). Detalhes de contactos: ver README.
+Reportar vulnerabilidades por canal privado (não issue pública). Ver README.
 
 ---
 
-## 4. Testes
+## 4. Testes e esteira
 
-| Suíte | Caminho | Foco |
+| Suíte | Onde | Foco |
 |---|---|---|
-| A11y / regressão | `tests/` | Playwright + axe; regressão Fase 1 |
-| Auditoria | `tests_audit/` | Unit, integração Redis, IDOR, QR |
-| Esteira de segurança | `scripts/security/pipeline.sh` | Gitleaks, Bandit, Semgrep, pip-audit, npm audit, Hadolint, Trivy, OWASP ZAP |
+| Pytest | `tests/`, `tests_audit/` | Regressão, a11y, IDOR |
+| Security pipeline | `scripts/security/pipeline.sh` | `fast` (scanners ∥) ou `all` (+ image + DAST) |
+| Remote verify | `scripts/ci/remote-verify.sh` | Ubuntu: security ∥ Android Gradle |
+| iOS | Mac: `swift test` + `xcodebuild` | SPM + app simulador/device |
+| Android | Ubuntu: `./gradlew …` | Unit + APK/AAB |
 
-A esteira roda em containers. No GitHub Actions (`.github/workflows/security.yml`) cada scanner é um job, em push, pull request e disparo manual. Localmente o hook `.githooks/pre-commit` chama a esteira inteira a cada commit. Ative uma vez, sem alterar `git config`:
+### Hooks (Mac → Ubuntu)
 
 ```bash
-cp .githooks/pre-commit .git/hooks/pre-commit
-chmod +x .git/hooks/pre-commit scripts/security/pipeline.sh
+bash scripts/ci/install-hooks.sh
+# pre-commit → VERIFY_MODE=fast  (~1 min)
+# pre-push   → VERIFY_MODE=full  (image + ZAP)
 ```
 
-Uma etapa só: `bash scripts/security/pipeline.sh gitleaks` (ou `bandit`, `semgrep`, `pip-audit`, `npm-audit`, `hadolint`, `trivy-fs`, `image`, `dast`).
-
 ```bash
+bash scripts/ci/remote-verify.sh
+VERIFY_MODE=full bash scripts/ci/remote-verify.sh
 docker compose exec app pytest tests/ -q
-docker compose exec app pytest tests_audit/ -q   # deps extras podem ser necessárias
 ```
+
+GitHub Actions: `.github/workflows/security.yml`.
 
 ---
 
-## 5. Histórico de documentação
+## 5. Mobile — onde testar
 
-Diversos relatórios pontuais foram consolidados neste arquivo, em [DEPLOY.md](DEPLOY.md) e em [gaps-e-oportunidades.md](gaps-e-oportunidades.md). A fonte da verdade técnica é o código em `app/` e o `docker-compose.yml`.
+| Plataforma | Build | Device físico |
+|---|---|---|
+| iOS | Mac + Xcode | iPad/iPhone: `PORTAL_API_BASE_URL=http://<IP-LAN>:8000` |
+| Android | Ubuntu `192.168.50.32` | Tablet: `assembleDevDebug -PportalApiBaseUrl=http://<IP-LAN>:8000` + `adb install` |
+
+Detalhes: [mobile/README.md](../mobile/README.md), planos iOS/Android.
+
+---
+
+## 6. Histórico de documentação
+
+Relatórios pontuais foram consolidados aqui, em [DEPLOY.md](DEPLOY.md) e [gaps-e-oportunidades.md](gaps-e-oportunidades.md). Fonte da verdade: código em `app/`, `frontend/`, `mobile/` e `docker-compose.yml`.

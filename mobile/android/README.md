@@ -37,10 +37,22 @@ Data safety Play Console: [PLAY_DATA_SAFETY.md](PLAY_DATA_SAFETY.md).
 
 Release: R8/minify ativo; assinatura via `PORTAL_UPLOAD_STORE_*` ou debug (smoke).
 
+## Device físico (tablet)
+
+Mesma LAN que o backend. Exemplo apontando ao Mac/Ubuntu que roda o Docker:
+
+```bash
+cd mobile/android
+./gradlew :app:assembleDevDebug -PportalApiBaseUrl=http://192.168.50.16:8000
+adb install -r app/build/outputs/apk/dev/debug/app-dev-debug.apk
+```
+
+Confirme que `network_security_config` do flavor `dev` permite o host LAN usado.
+
 ## Fase 3
 
 - Cleartext só em `dev` (domain-config)
 - ProGuard/R8 sem vazar tokens
 - Ícone adaptive + edge-to-edge + tablets (`sw600dp`)
 - AAB internal: `scripts/android/bundle-internal.sh`
-- v1.1: certificate pinning + biometria (pendente)
+- v1.1: certificate pinning + biometria (pendente — checklist no plano)

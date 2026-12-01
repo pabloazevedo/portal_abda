@@ -1,22 +1,23 @@
 # Portal Mobile — iOS (SPM)
 
-Pacote Swift da Fase 0/1 do [plano iOS](../../docs/plano-trabalho-ios.md).
+Pacote Swift **PortalMobile** + app **PortalMembro** ([plano iOS](../../docs/plano-trabalho-ios.md)).  
+Fases 0–3 concluídas; v1.1 (pinning / Face ID) documentada no plano.
 
-## Conteúdo
+## Conteúdo do pacote
 
-- `PortalAPIClient` — login / refresh / logout / me / partituras / view-ticket (`client: "ios"`)
+- `PortalAPIClient` — login / refresh / logout / me / partituras / PDF (`client: "ios"`)
 - `KeychainStore` — refresh token no Keychain
 - `SessionStore` — access token em memória
 
-## App Xcode (Fase 0)
+## App Xcode
 
-O app **PortalMembro** vive em [`App/`](App/) e já depende deste pacote via SPM local.
+O app vive em [`App/`](App/) e depende deste pacote via SPM local.
 
 ```bash
 open mobile/ios/App/PortalMembro.xcodeproj
 ```
 
-Detalhes: [App/README.md](App/README.md).
+Detalhes (ATS, TestFlight, device): [App/README.md](App/README.md).
 
 ## Uso do pacote
 
@@ -28,15 +29,15 @@ let tokens = try await client.login(username: "musico", password: "…")
 let lista = try await client.listPartituras()
 ```
 
-## Testes
+## Testes (Mac)
 
 ```bash
-# Pacote SPM
 cd mobile/ios && swift test
 
-# App + unit tests no simulador
 cd mobile/ios/App
 xcodebuild -project PortalMembro.xcodeproj -scheme PortalMembro \
-  -destination 'platform=iOS Simulator,name=iPhone 16' \
+  -destination 'platform=iOS Simulator,name=iPhone 17' \
   CODE_SIGNING_ALLOWED=NO test
 ```
+
+Android / scanners: Ubuntu — ver [../README.md](../README.md).
