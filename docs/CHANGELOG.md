@@ -10,6 +10,20 @@ O mesmo número deve ser usado em tags Git (`vX.Y.Z`) quando a esteira de releas
 
 ## [Unreleased]
 
+### Adicionado
+- Apps nativos **PortalMembro** iOS (SwiftUI/PDFKit) e Android (Compose/PdfRenderer) — Fases 0–3 (auth, partituras, ATS/NSC, ícones, scripts TestFlight/AAB)
+- Esteira remota no Ubuntu (`scripts/ci/remote-verify.sh`): scanners em paralelo + Android Gradle; hooks `VERIFY_MODE=fast|full`
+- Pipeline de segurança containerizada (Gitleaks, Bandit, Semgrep, SCA, Trivy, ZAP) e modo Mac coding-only (sem Docker local)
+- SPA React (`frontend/`) integrada ao build Docker para módulos selecionáveis
+- Documentação atualizada: planos mobile, gaps, DOCS, índice e READMEs mobile
+
+### Alterado
+- Branch de trabalho principal de features: `portal_modulos`
+- Pre-commit usa verificação `fast` (~1 min); pre-push roda `full` (imagem + DAST)
+
+### Segurança
+- Remediações de dependências / SQL bound queries e hardening de imagem (apt upgrade) alinhados à esteira Trivy
+
 ## [1.3.1] - 2026-08-10
 
 ### Adicionado

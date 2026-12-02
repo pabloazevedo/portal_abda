@@ -3,6 +3,9 @@
 Base URL (dev): `http://localhost:8000`  
 Docs interativas: `/api/docs` · OpenAPI: `/api/openapi.json`
 
+**Clientes de referência:** apps nativos em [`mobile/`](../mobile/) (iOS `PortalMembro`, Android `PortalMembro`) — MVP Fases 0–3.  
+Planos: [iOS](plano-trabalho-ios.md) · [Android](plano-trabalho-android.md). Pinning / biometria: checklist v1.1 nos planos.
+
 ## Autenticação (padrão mercado)
 
 1. `POST /api/v1/auth/login` com JSON `{ "username", "password", "client": "android"|"ios" }`

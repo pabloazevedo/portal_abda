@@ -27,7 +27,7 @@
 - [x] Projeto Xcode (App + Unit Tests) em `mobile/ios/App/` apontando para o pacote `PortalMobile` (`../Sources`)
 - [x] Configuração de ambientes: `Debug` → `http://127.0.0.1:8000` (env `PORTAL_API_BASE_URL`); `Release` → HTTPS
 
-**Critério de pronto:** build no simulador abre tela de login (mesmo que ainda stub de UI). ✅ `xcodebuild` build + test OK.
+**Critério de pronto:** build no simulador abre tela de login. ✅ `xcodebuild` build + test OK.
 
 ### Fase 1 — Autenticação (semana 1–2)
 - [x] `POST /api/v1/auth/login` com `client: "ios"` (`LoginView` + `AppSession`)
@@ -56,13 +56,33 @@
 - [x] Privacy Nutrition Labels (`PrivacyInfo.xcprivacy` — conta, sem tracking)
 - [x] Ícones (AppIcon 1024), splash/AccentColor, suporte iPhone + iPad (`TARGETED_DEVICE_FAMILY=1,2`)
 - [x] Script TestFlight (`scripts/ios/archive-testflight.sh` + `ExportOptions-TestFlight.plist`) — upload requer `DEVELOPMENT_TEAM` da orquestra
-- [ ] (v1.1) Certificate pinning; Face ID para reabrir a sessão
+- [ ] (v1.1) Certificate pinning; Face ID para reabrir a sessão — ver checklist abaixo
 
-**Critério de pronto:** build TestFlight instalável pela equipe da orquestra (archive local pronto; envio depende da conta Apple).
+**Critério de pronto (Fase 3 MVP):** build TestFlight instalável pela equipe da orquestra (archive local pronto; envio depende da conta Apple).
+
+#### Pendências para fechar v1.1 (iOS)
+
+**Certificate pinning**
+- [ ] Domínio HTTPS estável de staging/prod (não localhost)
+- [ ] Pins SPKI (`sha256/…`) do certificado atual + pin de backup para rotação
+- [ ] Implementação no cliente (`URLSession` delegate / TrustKit) só em Release/staging
+- [ ] Teste: app conecta com pin certo; falha controlada se o cert mudar sem atualizar o pin
+- [ ] Procedimento documentado de rotação quando renovar o TLS
+
+**Face ID (reabrir sessão)**
+- [ ] Capability Face ID + `NSFaceIDUsageDescription` no Info.plist
+- [ ] Fluxo: refresh no Keychain; access token só em memória após `LocalAuthentication`
+- [ ] Política de falhas (N tentativas → login completo de novo)
+- [ ] Teste em device com Face ID/Touch ID (ou simulador com biometria enroll)
+- [ ] Decisão de produto: biometria opcional vs. obrigatória na v1.1
+
+**Comum**
+- [ ] Apple Developer Team / `DEVELOPMENT_TEAM` para assinar e testar em device
+- [ ] Conta de revisão/demo com partituras
 
 ---
 
-## Arquitetura sugerida
+## Arquitetura
 
 ```
 mobile/ios/
@@ -72,15 +92,17 @@ mobile/ios/
 │   ├── API/Models.swift
 │   ├── Auth/KeychainStore.swift
 │   └── Auth/SessionStore.swift
+├── App/                          # XcodeGen → PortalMembro.xcodeproj
+│   ├── PortalMembro/             # SwiftUI, PDFKit, PrivacyInfo, AppIcon
+│   ├── PortalMembroTests/
+│   └── project.yml
 └── README.md
 ```
 
-App Xcode (criar na Fase 0): target `PortalMembro` importa `PortalMobile`.
-
 ```
-LoginView → SessionStore
+LoginView → AppSession / SessionStore
 PartiturasListView → PortalAPIClient.listPartituras()
-PDFViewer → PDFKit / ticket URL
+PDFViewer → PDFKit (bytes em memória)
 ```
 
 ---

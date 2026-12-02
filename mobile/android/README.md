@@ -1,79 +1,58 @@
 # Portal Membro — Android
 
-Projeto Gradle multi-módulo (Fase 0 do [plano Android](../../docs/plano-trabalho-android.md)).
+Projeto Gradle multi-módulo ([plano Android](../../docs/plano-trabalho-android.md)).
 
 | Módulo | Papel |
 |---|---|
-| `:portal-api` | Cliente HTTP, modelos, `SessionRepository` / `SecureTokenStore` |
-| `:app` | Compose — tela de login (stub); flavors `dev` / `staging` / `prod` |
+| `:portal-api` | Cliente HTTP, modelos, sessão / Keystore |
+| `:app` | Compose — login, partituras, PDF; flavors `dev` / `staging` / `prod` |
 
-## Host de build / esteira / emulador (Ubuntu)
+## Host de build (Ubuntu)
 
-**Mac = só código.** Build, testes, Docker e esteira de segurança rodam no Ubuntu:
-
-```bash
-bash scripts/ci/remote-verify.sh              # fast (default): scanners ∥ Android
-VERIFY_MODE=full bash scripts/ci/remote-verify.sh  # + image + ZAP
-bash scripts/ci/mac-coding-only.sh            # prune Docker no Mac
-bash scripts/ci/install-hooks.sh              # pre-commit=fast, pre-push=full
-```
-
-Paralelismo: `PARALLEL_JOBS` (default `nproc`); security ∥ Android; Gradle `--parallel`.
-
-**Não use o Mac para emular.** Use o Linux na LAN:
-
-| | |
-|---|---|
-| Host | `192.168.50.32` |
-| Usuário | `pablo` |
-
-### 1. Liberar SSH (console do Ubuntu, uma vez)
+**Mac = só código.** Emulador, Gradle e esteira: `192.168.50.32` (`pablo`).
 
 ```bash
-bash scripts/android/enable-ssh-ubuntu.sh
-# ou: sudo apt install -y openssh-server && sudo systemctl enable --now ssh
+bash scripts/ci/remote-verify.sh                 # fast: scanners ∥ Android
+VERIFY_MODE=full bash scripts/ci/remote-verify.sh
+bash scripts/ci/install-hooks.sh                 # pre-commit=fast, pre-push=full
+bash scripts/android/setup-ubuntu-user.sh        # SDK + AVD (uma vez)
 ```
-
-Do Mac: `ssh pablo@192.168.50.32`
-
-### 2. Instalar JDK + SDK + emulador
-
-No Ubuntu, com o repositório clonado/sincronizado:
-
-```bash
-bash scripts/android/setup-ubuntu.sh
-source ~/.bashrc
-```
-
-### 3. Build e instalar no emulador
 
 ```bash
 cd mobile/android
-cp local.properties.example local.properties   # confira sdk.dir
-./gradlew :portal-api:test :app:assembleDevDebug
-
-emulator -avd Portal_API35 -no-audio -no-boot-anim &
-adb wait-for-device
-adb install -r app/build/outputs/apk/dev/debug/app-dev-debug.apk
+./gradlew :portal-api:test :app:testDevDebugUnitTest :app:assembleDevDebug
+# Internal testing AAB (Fase 3):
+bash ../../scripts/android/bundle-internal.sh    # FLAVOR=prod|staging|dev
 ```
 
-Base URL no flavor `dev`: `http://10.0.2.2:8000` (API no mesmo host Ubuntu).  
-Se a API estiver no Mac (`192.168.50.16`):
+Data safety Play Console: [PLAY_DATA_SAFETY.md](PLAY_DATA_SAFETY.md).
 
-```bash
-./gradlew :app:assembleDevDebug -PportalApiBaseUrl=http://192.168.50.16:8000
-```
-
-## Flavors
+## Flavors / ATS
 
 | Flavor | Cleartext | API default |
 |---|---|---|
-| `dev` | sim (LAN / emulador) | `http://10.0.2.2:8000` |
+| `dev` | só hosts LAN listados | `http://10.0.2.2:8000` |
 | `staging` | não | `https://staging.example.org` |
 | `prod` | não | `https://portal.example.org` |
 
-## Critério Fase 0
+Release: R8/minify ativo; assinatura via `PORTAL_UPLOAD_STORE_*` ou debug (smoke).
 
-`./gradlew :app:assembleDevDebug` gera o APK e, no emulador, abre a tela de login.
+## Device físico (tablet)
 
-Login real (`client: "android"`) → Fase 1.
+Mesma LAN que o backend. Exemplo apontando ao Mac/Ubuntu que roda o Docker:
+
+```bash
+cd mobile/android
+./gradlew :app:assembleDevDebug -PportalApiBaseUrl=http://192.168.50.16:8000
+adb install -r app/build/outputs/apk/dev/debug/app-dev-debug.apk
+```
+
+Confirme que `network_security_config` do flavor `dev` permite o host LAN usado.
+
+## Fase 3
+
+- Cleartext só em `dev` (domain-config)
+- ProGuard/R8 sem vazar tokens
+- Ícone adaptive + edge-to-edge + tablets (`sw600dp`)
+- AAB internal: `scripts/android/bundle-internal.sh`
+- v1.1: certificate pinning + biometria (pendente — checklist no plano)

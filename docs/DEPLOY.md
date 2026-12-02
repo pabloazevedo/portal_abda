@@ -3,7 +3,8 @@
 Guia para os primeiros deploys com **Docker Compose** em um único servidor (VPS).  
 Você sobe Postgres, Redis e a app no mesmo host (ou DB gerenciado à parte, se preferir).
 
-Status do produto: [DOCS.md](DOCS.md) · visão geral: [../README.md](../README.md) · gaps: [gaps-e-oportunidades.md](gaps-e-oportunidades.md).
+Status do produto: [DOCS.md](DOCS.md) · visão geral: [../README.md](../README.md) · gaps: [gaps-e-oportunidades.md](gaps-e-oportunidades.md).  
+**Atualizado:** 2026-11-26 · branch de features: `portal_modulos`.
 
 ---
 
@@ -149,3 +150,9 @@ Depois: `HTTPS_ONLY=1` no `.env` e `docker compose up -d`.
 - [ ] Portas 5432/6379 **não** expostas publicamente
 - [ ] Backup do Postgres agendado
 - [ ] Atualizações de imagem / `git pull` + rebuild periódicos
+- [ ] Rodar esteira `VERIFY_MODE=full` (ou CI) antes do release
+
+## Relacionado
+
+- Desenvolvimento / hooks: [../README.md](../README.md) (seção Ambientes) e `scripts/ci/`
+- Apps mobile em produção: planos [iOS](plano-trabalho-ios.md) / [Android](plano-trabalho-android.md) (HTTPS + contas Apple/Play)

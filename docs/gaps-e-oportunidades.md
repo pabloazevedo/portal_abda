@@ -1,7 +1,7 @@
 # Gaps e oportunidades
 
 Documento vivo das lacunas conhecidas e das oportunidades de evolução.  
-Atualizado: 2026-11-03. Fonte complementar: [DOCS.md](DOCS.md), [MOBILE_API.md](MOBILE_API.md), [PWA.md](PWA.md).
+Atualizado: 2026-11-26. Fonte: [DOCS.md](DOCS.md), [MOBILE_API.md](MOBILE_API.md), [PWA.md](PWA.md), planos iOS/Android.
 
 ---
 
@@ -9,36 +9,35 @@ Atualizado: 2026-11-03. Fonte complementar: [DOCS.md](DOCS.md), [MOBILE_API.md](
 
 | Gap | Impacto | Oportunidade |
 |---|---|---|
-| Ensaios e presença | Regência sem métrica operacional | Modelo `Attendance`, lista de presença por ensaio, exportação |
+| Ensaios e presença | Regência sem métrica operacional | Modelo `Attendance`, lista por ensaio, exportação |
 | Licenças / afastamentos | Quórum e convocação manuais | Fluxo de afastamento com impacto em convocação |
 | Ordens de manutenção | Status `Manutencao` sem workflow | OS com histórico, prazo e responsável |
 | Reserva de salas | Fora do portal | Calendário de salas integrado à programação |
-| Self-service do músico | Músico depende da secretaria | Área do membro: ensaios, partituras, empréstimos |
+| Self-service web do músico | Depende da secretaria (apps nativos cobrem partituras) | Área web: ensaios, empréstimos, perfil |
 | Matching de instrumentos | Partes vs catálogo inconsistente | Unificar `instrumentos_base` com nomes das partes |
-| Convocação por e-mail no evento | Só distribuição de partituras | E-mail de convocação além do link de partitura |
-| OCR / tags no acervo | Busca limitada a metadados | Indexação de conteúdo e tags automáticas |
-| Integração OneDrive / Google Drive | Uploads locais ou S3 parcial | Sync com repositórios já usados pela orquestra |
+| Convocação por e-mail no evento | Só distribuição de partituras | E-mail de convocação além do link |
+| OCR / tags no acervo | Busca só metadados | Indexação de conteúdo e tags |
+| Integração OneDrive / Google Drive | Uploads locais ou S3 parcial | Sync com repositórios da orquestra |
 | Dashboard do maestro | Visão fragmentada | Painel de presença, naipe e programa |
-| RFID no patrimônio | Só QR / barcode | Etiquetas RFID para inventário físico rápido |
+| RFID no patrimônio | Só QR / barcode | Etiquetas RFID |
 
 ---
 
-## 2. Mobile e iOS
+## 2. Mobile (iOS / Android)
 
-Planos: [plano-trabalho-ios.md](plano-trabalho-ios.md) · [plano-trabalho-android.md](plano-trabalho-android.md) · código [`mobile/`](../mobile/).
+Planos: [plano-trabalho-ios.md](plano-trabalho-ios.md) · [plano-trabalho-android.md](plano-trabalho-android.md) · [`mobile/`](../mobile/).
 
 | Gap | Impacto | Oportunidade |
 |---|---|---|
-| App iOS (UI / Xcode / App Store) incompleto | Library SPM + Keychain prontos; falta app | Seguir plano iOS Fase 0–3 |
-| App Android (UI / Gradle / Play) incompleto | Gradle `:app`+`:portal-api` + flavors; falta auth UI e AAB | Seguir plano Android Fase 1–3 no Ubuntu `192.168.50.32` |
-| Certificate pinning | Só recomendação na doc | Pinning no cliente nativo em produção (v1.1 dos planos) |
-| Keychain / Keystore na UI app | Library cobre; app ainda não amarra | Ligar SessionStore / SecureTokenStore nas telas |
-| ATS / Network Security | Só orientação | Perfis de produção só HTTPS |
-| Testes em device / simulador | Cobertura só no backend (pytest) | UI tests (XCTest / Espresso) e smoke em CI |
-| Download PDF `available` / `expired` | Fluxo documentado, teste parcial | Casos de integração Bearer + janela de validade |
-| Logout / forgot-reset na API mobile | Endpoints existem, pouco teste | Ampliar `tests/test_mobile_api.py` |
-| PWA no iOS | Instalação via Safari (sem `beforeinstallprompt`) | Melhorar onboarding A2HS e offline seguro |
-| Formulários mobile-first (portal web) | UX pobre no celular para admin | Layout responsivo dos formulários Jinja/SPA |
+| v1.1 iOS: pinning + Face ID | MVP store-ready; hardening extra | Checklist no plano iOS |
+| v1.1 Android: `CertificatePinner` + biometria | Idem | Checklist no plano Android |
+| Upload TestFlight / Play internal | Scripts prontos; falta conta Apple/Play da orquestra | `DEVELOPMENT_TEAM` / `PORTAL_UPLOAD_STORE_*` |
+| Domínio HTTPS de staging | Pinning e Release reais bloqueados | Staging com TLS válido |
+| PWA no iOS | Sem `beforeinstallprompt` | Onboarding A2HS e offline seguro |
+| Formulários admin mobile-first | UX pobre no celular | Layout responsivo Jinja/SPA |
+| Ampliar `tests/test_mobile_api.py` | Cobertura parcial logout/forgot | Mais casos client=ios/android |
+
+**Já entregue (não são gaps):** apps PortalMembro iOS/Android Fases 0–3 (auth, partituras, PDF, ATS/NSC, ícones, AAB/TestFlight scripts); build Android no Ubuntu; testes iOS no Mac.
 
 ---
 
@@ -46,11 +45,11 @@ Planos: [plano-trabalho-ios.md](plano-trabalho-ios.md) · [plano-trabalho-androi
 
 | Gap | Impacto | Oportunidade |
 |---|---|---|
-| S3 parcial em produção | Uploads no volume do container | S3 obrigatório + lifecycle + backup |
-| Migrations manuais + `create_all()` | Risco em upgrades | Alembic (ou runner formal) na esteira |
-| DB e Redis no mesmo host (MVP) | Menos resiliência | Postgres/Redis gerenciados + backups agendados |
-| Validação avançada de partitura | Código stub (OCR/fuzzy) | Pipeline de validação com score e quarentena |
-| Observabilidade | Logs básicos | Métricas, tracing e alertas (health além de `/healthz`) |
+| S3 parcial em produção | Uploads no volume do container | S3 + lifecycle + backup |
+| Migrations manuais + `create_all()` | Risco em upgrades | Alembic (ou runner) na esteira |
+| DB e Redis no mesmo host (MVP) | Menos resiliência | Serviços gerenciados + backups |
+| Validação avançada de partitura | Stub OCR/fuzzy | Pipeline com score e quarentena |
+| Observabilidade | Logs básicos | Métricas, tracing, alertas além de `/healthz` |
 
 ---
 
@@ -58,19 +57,21 @@ Planos: [plano-trabalho-ios.md](plano-trabalho-ios.md) · [plano-trabalho-androi
 
 | Gap | Impacto | Oportunidade |
 |---|---|---|
-| CSRF / CSP / cabeçalhos hardenizados | ZAP ainda aponta avisos | Tokens CSRF nos forms, CSP, `X-Frame-Options`, `nosniff` |
-| IDOR horizontal em objetos | Testes cobrem mais RBAC de papel | Testes de acesso a recurso de outro usuário |
+| CSRF / CSP / cabeçalhos | ZAP ainda gera WARN | CSRF nos forms, CSP, `X-Frame-Options`, `nosniff` |
+| IDOR horizontal | Mais RBAC de papel que objeto | Testes de recurso de outro usuário |
 | Rate limit só em rotas críticas | Outras superfícies abertas | Limites em busca e scan públicos |
-| Scan DAST sem autenticação | ZAP só vê login | Perfil autenticado no ZAP / smoke autenticado |
-| CVEs de imagem Debian sem patch | Trivy reporta OS unfixed | Rebuild periódico da base / distroless quando viável |
-| A11y e regressão | Playwright presente, cobertura limitada | Expandir fluxos críticos (login, patrimônio, acervo) |
+| DAST sem autenticação | ZAP só vê login | Perfil autenticado no ZAP |
+| CVEs OS na imagem base | Trivy pode reportar unfixed | Rebuild periódico / distroless |
+| A11y e regressão | Playwright parcial | Expandir login, patrimônio, acervo |
+
+**Já entregue:** pipeline containerizada; pre-commit `fast` e pre-push `full` via Ubuntu; remediações de deps e SQL bound queries no histórico recente.
 
 ---
 
 ## 5. Priorização sugerida
 
-1. **Alta** — Ensaios/presença; storage S3 em produção; migrations formais; harden de cabeçalhos/CSRF.
-2. **Média** — Self-service do músico; ampliar testes da API mobile; S3 + backup; mobile-first nos forms admin.
-3. **Baixa / oportunística** — App nativo iOS/Android; OCR; RFID; OneDrive/Graph; dashboard do maestro.
+1. **Alta** — Ensaios/presença; S3 em produção; migrations; harden CSP/CSRF.
+2. **Média** — Self-service web; testes API mobile; DAST autenticado; forms mobile-first.
+3. **Baixa / v1.1** — Pinning + biometria iOS/Android; OCR; RFID; Graph; dashboard maestro.
 
-Detalhe de backlog operacional: [DOCS.md](DOCS.md). Contrato mobile: [MOBILE_API.md](MOBILE_API.md).
+Detalhe operacional: [DOCS.md](DOCS.md). Contrato mobile: [MOBILE_API.md](MOBILE_API.md).

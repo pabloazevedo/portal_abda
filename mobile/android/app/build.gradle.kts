@@ -12,8 +12,8 @@ android {
         applicationId = "org.orchestra.portal.membro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Override: ./gradlew :app:assembleDevDebug -PportalApiBaseUrl=http://192.168.50.16:8000
@@ -28,7 +28,11 @@ android {
             dimension = "env"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            buildConfigField("String", "API_BASE_URL", "\"${(project.findProperty("portalApiBaseUrl") as String?) ?: "http://10.0.2.2:8000"}\"")
+            buildConfigField(
+                "String",
+                "API_BASE_URL",
+                "\"${(project.findProperty("portalApiBaseUrl") as String?) ?: "http://10.0.2.2:8000"}\"",
+            )
             manifestPlaceholders["usesCleartextTraffic"] = "true"
         }
         create("staging") {
@@ -45,13 +49,33 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            val storePath = System.getenv("PORTAL_UPLOAD_STORE_FILE")
+            if (!storePath.isNullOrBlank()) {
+                storeFile = file(storePath)
+                storePassword = System.getenv("PORTAL_UPLOAD_STORE_PASSWORD")
+                keyAlias = System.getenv("PORTAL_UPLOAD_KEY_ALIAS")
+                keyPassword = System.getenv("PORTAL_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            val releaseSigning = signingConfigs.getByName("release")
+            signingConfig = if (releaseSigning.storeFile != null) {
+                releaseSigning
+            } else {
+                // Smoke local / CI sem keystore de upload: assina com debug.
+                signingConfigs.getByName("debug")
+            }
         }
         debug {
             isMinifyEnabled = false

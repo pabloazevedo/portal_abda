@@ -1,32 +1,27 @@
-# React + TypeScript + Vite
+# Frontend SPA — Orchestra Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+SPA **React + TypeScript + Vite** montada no build Docker e servida junto com o backend FastAPI/Jinja para módulos selecionáveis da área administrativa.
 
-Currently, two official plugins are available:
+## Desenvolvimento local (opcional)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Com o backend em `http://localhost:8000`:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Build de produção (também feito na imagem Docker):
+
+```bash
+npm run build
+```
+
+## Escopo
+
+- Rotas e páginas em `src/pages/`, layouts em `src/layouts/`
+- Auth/API client em `src/auth/` e `src/api/`
+- i18n alinhado ao portal (`src/i18n/`)
+
+Templates Jinja em `templates/` continuam cobrindo fluxos server-rendered. Status do produto: [docs/DOCS.md](../docs/DOCS.md).

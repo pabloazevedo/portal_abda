@@ -3,6 +3,8 @@
 Base: `/m/` · Liga/desliga: **Configurações → Sistema**  
 API mobile: [MOBILE_API.md](MOBILE_API.md) · Gaps: [gaps-e-oportunidades.md](gaps-e-oportunidades.md)
 
+Apps nativos (mesmo contrato `/api/v1`): [`mobile/`](../mobile/) — iOS e Android PortalMembro. O PWA continua disponível no navegador sem instalar da App Store / Play.
+
 ## Uso
 1. Admin liga o PWA nas configurações
 2. Em **Programação**, após montar o programa, use **Distribuir partituras** (criar o evento sozinho não envia partituras)
