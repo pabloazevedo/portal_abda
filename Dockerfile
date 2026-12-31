@@ -11,7 +11,10 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-RUN apt-get update \
+# Um valor novo invalida o cache desta camada e força o apt-get upgrade.
+ARG APT_REFRESH=0
+RUN echo "apt refresh: ${APT_REFRESH}" \
+    && apt-get update \
     && apt-get install -y --no-install-recommends libmagic1 \
     && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends --only-upgrade libzstd1 \

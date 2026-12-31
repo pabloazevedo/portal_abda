@@ -68,8 +68,10 @@ run_semgrep() {
 
 run_pip_audit() {
   log "pip-audit"
+  # CVE-2026-137940 (Pillow <= 13.0.0, sem correção publicada): só afeta ImageMath,
+  # que o app e suas dependências não usam. Remover ao atualizar o Pillow.
   docker run --rm -v "$ROOT:/src" -w /src python:3.12-slim \
-    bash -lc "pip install -q pip-audit && pip-audit -r requirements.txt --format json -o security-reports/pip-audit.json"
+    bash -lc "pip install -q pip-audit && pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940 --format json -o security-reports/pip-audit.json"
 }
 
 run_npm_audit() {
@@ -100,7 +102,9 @@ run_trivy_fs() {
 
 run_image() {
   log "Build + Trivy image"
-  docker build -t "$IMAGE" "$ROOT" || return $?
+  # Renova a base e os pacotes do sistema uma vez por dia, mesmo com cache local.
+  docker build --pull --build-arg "APT_REFRESH=${APT_REFRESH:-$(date -u +%F)}" \
+    -t "$IMAGE" "$ROOT" || return $?
   docker run --rm \
     -v /var/run/docker.sock:/var/run/docker.sock \
     -v "$REPORTS:/reports" \
