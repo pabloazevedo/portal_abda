@@ -102,7 +102,9 @@ run_trivy_fs() {
 
 run_image() {
   log "Build + Trivy image"
-  docker build -t "$IMAGE" "$ROOT" || return $?
+  # Renova a base e os pacotes do sistema uma vez por dia, mesmo com cache local.
+  docker build --pull --build-arg "APT_REFRESH=${APT_REFRESH:-$(date -u +%F)}" \
+    -t "$IMAGE" "$ROOT" || return $?
   docker run --rm \
     -v /var/run/docker.sock:/var/run/docker.sock \
     -v "$REPORTS:/reports" \
